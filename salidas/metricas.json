@@ -1,0 +1,44 @@
+{
+  "Gradient boosting": {
+    "auc_media": 0.684,
+    "auc_desv": 0.042
+  },
+  "Regresión logística": {
+    "auc_media": 0.633,
+    "auc_desv": 0.056
+  },
+  "clases": {
+    "Muy baja": {
+      "area": 0.4,
+      "eventos": 0.172
+    },
+    "Baja": {
+      "area": 0.3,
+      "eventos": 0.268
+    },
+    "Media": {
+      "area": 0.15,
+      "eventos": 0.256
+    },
+    "Alta": {
+      "area": 0.1,
+      "eventos": 0.196
+    },
+    "Muy alta": {
+      "area": 0.05,
+      "eventos": 0.107
+    }
+  },
+  "n_eventos": 698,
+  "n_negativos": 3490,
+  "importancia_auc": {
+    "elevacion": 0.0666,
+    "pendiente": 0.045,
+    "relieve_local": 0.0377,
+    "litologia": 0.02,
+    "dist_fallas_km": 0.0114,
+    "orient_cos": 0.0111,
+    "curvatura": 0.0092,
+    "orient_sen": 0.0037
+  }
+}

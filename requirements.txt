@@ -1,0 +1,7 @@
+pandas<3  # pandas 3.1.2 lo bloquea el Control de aplicaciones de Windows en este equipo
+geopandas
+rasterio
+scikit-learn
+matplotlib
+folium
+requests
