@@ -1,0 +1,69 @@
+entrenamiento (3799, 13, 128, 128), validación (245, 13, 128, 128), cuda
+época  1  pérdida 1.517  F1 val 0.290  30s
+época  2  pérdida 1.352  F1 val 0.431  27s
+época  3  pérdida 1.233  F1 val 0.421  27s
+época  4  pérdida 1.065  F1 val 0.406  26s
+época  5  pérdida 0.855  F1 val 0.136  26s
+época  6  pérdida 0.658  F1 val 0.269  26s
+época  7  pérdida 0.526  F1 val 0.415  27s
+época  8  pérdida 0.499  F1 val 0.497  27s
+época  9  pérdida 0.480  F1 val 0.559  27s
+época 10  pérdida 0.459  F1 val 0.449  27s
+época 11  pérdida 0.450  F1 val 0.592  38s
+época 12  pérdida 0.432  F1 val 0.509  62s
+época 13  pérdida 0.438  F1 val 0.414  62s
+época 14  pérdida 0.424  F1 val 0.457  61s
+época 15  pérdida 0.415  F1 val 0.230  24s
+época 16  pérdida 0.408  F1 val 0.384  21s
+época 17  pérdida 0.420  F1 val 0.449  21s
+época 18  pérdida 0.398  F1 val 0.579  21s
+época 19  pérdida 0.388  F1 val 0.488  21s
+época 20  pérdida 0.395  F1 val 0.514  21s
+época 21  pérdida 0.386  F1 val 0.550  21s
+época 22  pérdida 0.382  F1 val 0.554  21s
+época 23  pérdida 0.373  F1 val 0.450  21s
+época 24  pérdida 0.372  F1 val 0.588  21s
+época 25  pérdida 0.369  F1 val 0.530  21s
+época 26  pérdida 0.365  F1 val 0.592  21s
+época 27  pérdida 0.358  F1 val 0.540  21s
+época 28  pérdida 0.362  F1 val 0.550  21s
+época 29  pérdida 0.361  F1 val 0.588  21s
+época 30  pérdida 0.349  F1 val 0.574  21s
+época 31  pérdida 0.351  F1 val 0.555  21s
+época 32  pérdida 0.352  F1 val 0.570  21s
+época 33  pérdida 0.343  F1 val 0.600  21s
+época 34  pérdida 0.342  F1 val 0.561  21s
+época 35  pérdida 0.334  F1 val 0.546  21s
+época 36  pérdida 0.338  F1 val 0.585  21s
+época 37  pérdida 0.332  F1 val 0.565  21s
+época 38  pérdida 0.334  F1 val 0.561  21s
+época 39  pérdida 0.338  F1 val 0.585  21s
+época 40  pérdida 0.332  F1 val 0.580  21s
+{
+  "umbral": 0.1,
+  "validacion": {
+    "precision": 0.626,
+    "recall": 0.591,
+    "f1": 0.608,
+    "iou": 0.436
+  },
+  "linea_base_ndvi": {
+    "umbral": -0.2,
+    "precision": 0.073,
+    "recall": 0.943,
+    "f1": 0.135,
+    "iou": 0.073
+  },
+  "prueba": {
+    "precision": 0.55,
+    "recall": 0.626,
+    "f1": 0.585,
+    "iou": 0.414
+  },
+  "linea_base_ndvi_prueba": {
+    "precision": 0.086,
+    "recall": 0.934,
+    "f1": 0.157,
+    "iou": 0.085
+  }
+}

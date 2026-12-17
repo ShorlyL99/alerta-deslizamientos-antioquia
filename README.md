@@ -73,6 +73,16 @@ python -m venv .venv
 .venv/Scripts/python test_alerta.py        # pruebas de la lógica de alerta y de percentiles
 ```
 
+Fase 2 (necesita PyTorch con CUDA; Landslide4Sense se descarga del espejo de Hugging Face, porque Zenodo limita la velocidad):
+
+```bash
+.venv/Scripts/pip install torch --index-url https://download.pytorch.org/whl/cu128
+.venv/Scripts/pip install h5py huggingface_hub
+.venv/Scripts/python fase2/sentinel.py     # escenas de Venecia y DEM
+.venv/Scripts/python fase2/unet.py         # entrena (unos 14 minutos en una RTX 3050) y evalúa
+.venv/Scripts/python fase2/aplicar.py      # detecciones antes y después en Venecia
+```
+
 La primera vez que corre `alerta.py`, descarga la climatología ERA5 (unos 50 segundos) y la guarda en `datos/`.
 
 ## Estructura
@@ -85,6 +95,10 @@ alerta.py              matriz de alerta y boletín HTML
 test_alerta.py         pruebas
 salidas/               mapa de susceptibilidad (GeoTIFF y PNG), métricas y tablas por municipio
 boletines/             boletines HTML e índice, publicados con GitHub Pages
+fase2/sentinel.py      recorte de escenas Sentinel-2 L2A y DEM GLO-30 desde AWS Open Data
+fase2/unet.py          U-Net: entrenamiento, umbral, prueba y línea base de NDVI
+fase2/aplicar.py       aplicación antes y después al evento de Venecia
+fase2/salidas/         modelo entrenado (unet.pt), métricas y figuras
 ```
 
 ## Limitaciones
@@ -95,9 +109,46 @@ boletines/             boletines HTML e índice, publicados con GitHub Pages
 - **Pronóstico y climatología vienen de modelos distintos,** por eso el pronóstico solo puede subir un nivel.
 - Es un ejercicio de análisis con datos abiertos y **no reemplaza las alertas oficiales** del SGC, el IDEAM, el DAPARD ni los consejos municipales de gestión del riesgo.
 
+## Fase 2: detección de deslizamientos con deep learning
+
+Una U-Net en PyTorch que marca, píxel a píxel, los deslizamientos visibles en una imagen Sentinel‑2. Sirve para lo que la alerta no puede hacer: confirmar después de un aguacero dónde ocurrieron movimientos en masa y medir su área.
+
+![U-Net aplicada al evento de Venecia](fase2/salidas/venecia_unet.png)
+
+**Entrenamiento ([`fase2/unet.py`](fase2/unet.py))**
+
+- **Datos:** [Landslide4Sense](https://zenodo.org/records/10463239) (CC BY 4.0), con 3.799 parches de entrenamiento, 245 de validación y 800 de prueba. Cada parche mide 128 × 128 px a 10 m, tiene 14 bandas (Sentinel‑2, pendiente y DEM) y viene de eventos en Japón, India, Nepal y otras regiones.
+- **Entrada:** 13 canales. Quité la banda B10, que no existe en las imágenes L2A con las que se aplica el modelo en Antioquia.
+- **Normalización:** cada parche se estandariza por banda (z-score), así el modelo no depende de la escala de cada producto. Landslide4Sense trae una escala propia que no está documentada y las imágenes de Antioquia vienen en reflectancia de superficie.
+- **Modelo y entrenamiento:** U-Net de 7,8 millones de parámetros con pérdida BCE + Dice, porque solo el 2 % de los píxeles es deslizamiento. 40 épocas con giros y volteos aleatorios, en unos 14 minutos en una RTX 3050 de 6 GB.
+- **Umbral:** el umbral de probabilidad y el mejor modelo se eligen en validación; la métrica que se reporta es la del conjunto de prueba, que el modelo nunca vio.
+
+| Conjunto de prueba (800 parches) | Precisión | Recall | F1 | IoU |
+|---|---|---|---|---|
+| **U-Net** | 0,55 | 0,63 | **0,59** | 0,41 |
+| Umbral de NDVI (línea base) | 0,09 | 0,93 | 0,16 | 0,09 |
+
+Los mejores equipos de la competencia Landslide4Sense 2022 lograron F1 más altos con modelos más grandes y ensambles; esta U-Net es una línea base sencilla. La línea base de NDVI está calculada sobre bandas reescaladas, así que es solo una referencia simple.
+
+**Aplicación al evento de Venecia, 25 de junio de 2024 ([`fase2/aplicar.py`](fase2/aplicar.py))**
+
+1. Se recortan imágenes Sentinel‑2 L2A del 1 de junio y del 18 de agosto de 2024 desde AWS Open Data ([`fase2/sentinel.py`](fase2/sentinel.py)), con el DEM Copernicus de 30 m para la pendiente.
+2. La U-Net se aplica a las dos fechas. Una detección es nueva si aparece después y no antes.
+3. Las detecciones se comparan con una referencia aproximada: píxeles de ladera (pendiente > 15°) que pasaron de vegetación densa (NDVI > 0,6) a suelo desnudo (NDVI < 0,3).
+
+| Zona | Precisión | Recall | F1 |
+|---|---|---|---|
+| Zona del evento (Cerro Bravo, ~4,6 × 2,5 km) | 0,41 | **0,97** | 0,58 |
+| Recuadro completo (~20 × 20 km) | 0,18 | 0,85 | 0,29 |
+
+- En la zona del evento, la U-Net encuentra casi todas las cicatrices de la referencia. Además marca partes de los cauces y depósitos de la avenida torrencial que la referencia deja fuera porque están en zonas de menor pendiente. Por eso la precisión frente a la referencia subestima el acierto real.
+- En el recuadro completo aparecen falsos positivos: suelo desnudo nuevo por cosechas, vías y bordes de nubes. Hay que revisarlos antes de reportar áreas afectadas.
+- **La referencia no es un inventario de campo,** así que estas cifras indican el orden de magnitud y no reemplazan una validación con fotointerpretación o con el inventario del evento.
+
 ## Próximos pasos
 
-- **Fase 2:** un modelo de deep learning (U-Net) que detecta deslizamientos nuevos en imágenes Sentinel‑2, entrenado con Landslide4Sense y aplicado a eventos en Antioquia.
+- Ajustar la U-Net con unos pocos parches etiquetados en Antioquia, para reducir el cambio de dominio frente a Landslide4Sense.
+- Conectar las dos fases: cuando un municipio quede en alerta naranja o roja, correr la U-Net sobre la siguiente imagen sin nubes.
 - Validar las alertas con eventos fechados, por ejemplo de los reportes de emergencias de la UNGRD.
 - Agregar cobertura vegetal (NDVI), distancia a ríos y vías, y lluvia media anual como variables.
 - Usar CHIRPS mediante Google Earth Engine.
@@ -105,7 +156,8 @@ boletines/             boletines HTML e índice, publicados con GitHub Pages
 ## Fuentes de los datos
 
 - Servicio Geológico Colombiano: inventario de movimientos en masa, Mapa Geológico de Colombia 2023 y fallas (servicios ArcGIS públicos, CC BY 4.0).
-- Copernicus DEM GLO-90 (ESA), desde AWS Open Data.
+- Copernicus DEM GLO-90 y GLO-30 (ESA) e imágenes Sentinel‑2 L2A (Copernicus), desde AWS Open Data.
+- Landslide4Sense (Ghorbanzadeh et al., 2022), CC BY 4.0.
 - Lluvia ERA5 (ECMWF) y pronóstico, vía [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 - Límites municipales del DANE, vía [geoBoundaries](https://www.geoboundaries.org) (CC BY 4.0).
 

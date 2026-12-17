@@ -1,0 +1,19 @@
+{
+  "umbral": 0.1,
+  "area_detectada_ha": 127.4,
+  "area_referencia_ha": 26.4,
+  "toda_la_zona": {
+    "precision": 0.176,
+    "recall": 0.849,
+    "f1": 0.291,
+    "iou": 0.171
+  },
+  "zona_del_evento": {
+    "precision": 0.408,
+    "recall": 0.969,
+    "f1": 0.575,
+    "iou": 0.403
+  },
+  "cicatrices_referencia": 60,
+  "cicatrices_detectadas": 37
+}

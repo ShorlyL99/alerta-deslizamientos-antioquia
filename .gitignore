@@ -2,3 +2,4 @@
 __pycache__/
 # insumos descargados (83 MB); se regeneran con descargar.py y lluvia.py
 datos/
+fase2/datos/
